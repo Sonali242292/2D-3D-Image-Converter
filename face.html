@@ -1,0 +1,222 @@
+<a href="Index.html">3D Image</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D to 3D Image Converter with Side-by-Side Layout</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-position: center;
+            background-size: cover;
+            margin: 0;
+            padding: 20px;
+            background-image: url(https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdpTbBAC6Rtc6uEAmg88DVUjqTITNqoBglVg&s);
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        #imageUpload {
+            margin: 20px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        canvas, #output {
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 6px rgba(218, 206, 206, 0.1);
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+
+        #output {
+            width: 45%; 
+            height: 400px;
+        }
+
+        select, button {
+            padding: 10px;
+            margin: 10px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <h1>2D to 3D Image Converter</h1>
+    <input type="file" id="imageUpload" accept="image/*">
+    <br>
+    <select id="filterSelect">
+        <!-- List of Filters -->
+        <option value="none">No Filter</option>
+        <option value="grayscale">Grayscale</option>
+        <option value="sepia">Sepia</option>
+        <option value="invert">Invert</option>
+        <option value="brightness">Brightness (High)</option>
+        <option value="contrast">Contrast (High)</option>
+        <option value="blur">Blur (Mild)</option>
+        <option value="hue-rotate">Hue Rotate</option>
+        <option value="saturate">Saturate (High)</option>
+        <option value="opacity">Opacity</option>
+        <option value="shadow">Drop Shadow</option>
+        <option value="blur-heavy">Heavy Blur</option>
+        <option value="brightness-low">Brightness (Low)</option>
+        <option value="contrast-high">Contrast (Extra)</option>
+        <option value="grayscale-light">Grayscale (Light)</option>
+        <option value="sepia-light">Sepia (Light)</option>
+        <option value="saturate-high">Saturate (Extra)</option>
+        <option value="opacity-low">Opacity (Low)</option>
+        <option value="invert-light">Invert (Light)</option>
+        <option value="contrast-low">Contrast (Low)</option>
+        <option value="hue-rotate-extra">Hue Rotate (180°)</option>
+        <option value="brightness-very-high">Brightness (Very High)</option>
+        <option value="grayscale-max">Grayscale (Max)</option>
+        <option value="sepia-dark">Sepia (Dark)</option>
+        <option value="contrast-extreme">Contrast (Extreme)</option>
+        <option value="blur-extra">Blur (Extra)</option>
+        <option value="hue-rotate-crazy">Hue Rotate (360°)</option>
+        <option value="saturate-soft">Saturate (Soft)</option>
+        <option value="brightness-balanced">Brightness (Balanced)</option>
+    </select>
+    <button id="applyFilter">Apply Filter</button>
+    <br>
+    <div class="row">
+        <canvas id="canvas" width="400" height="400"></canvas>
+        <div id="output"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const imageUpload = document.getElementById('imageUpload');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const filterSelect = document.getElementById('filterSelect');
+        const applyFilter = document.getElementById('applyFilter');
+        let currentImage;
+        let plane; // Declare the plane globally for alignment updates
+
+        // Load and draw the image on the canvas
+        imageUpload.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = function() {
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0, img.width, img.height);
+                        currentImage = img;
+                    };
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        applyFilter.addEventListener('click', function() {
+            if (currentImage) {
+                const filter = filterSelect.value;
+                ctx.filter = getFilter(filter);
+                ctx.drawImage(currentImage, 0, 0, canvas.width, canvas.height);
+            }
+        });
+
+        function getFilter(filter) {
+            switch (filter) {
+                case 'grayscale': return 'grayscale(100%)';
+                case 'sepia': return 'sepia(100%)';
+                case 'invert': return 'invert(100%)';
+                case 'brightness': return 'brightness(150%)';
+                case 'contrast': return 'contrast(200%)';
+                case 'blur': return 'blur(2px)';
+                case 'hue-rotate': return 'hue-rotate(90deg)';
+                case 'saturate': return 'saturate(200%)';
+                case 'opacity': return 'opacity(50%)';
+                case 'shadow': return 'drop-shadow(5px 5px 5px gray)';
+                case 'blur-heavy': return 'blur(6px)';
+                case 'brightness-low': return 'brightness(50%)';
+                case 'contrast-high': return 'contrast(300%)';
+                case 'grayscale-light': return 'grayscale(50%)';
+                case 'sepia-light': return 'sepia(50%)';
+                case 'saturate-high': return 'saturate(300%)';
+                case 'opacity-low': return 'opacity(30%)';
+                case 'invert-light': return 'invert(50%)';
+                case 'contrast-low': return 'contrast(50%)';
+                case 'hue-rotate-extra': return 'hue-rotate(180deg)';
+                case 'brightness-very-high': return 'brightness(200%)';
+                case 'grayscale-max': return 'grayscale(100%)';
+                case 'sepia-dark': return 'sepia(150%)';
+                case 'contrast-extreme': return 'contrast(400%)';
+                case 'blur-extra': return 'blur(10px)';
+                case 'hue-rotate-crazy': return 'hue-rotate(360deg)';
+                case 'saturate-soft': return 'saturate(120%)';
+                case 'brightness-balanced': return 'brightness(125%)';
+                default: return 'none';
+            }
+        }
+
+        applyFilter.addEventListener('click', function() {
+            const imageDataURL = canvas.toDataURL('image/png');
+            const img = new Image();
+            img.src = imageDataURL;
+            img.onload = function() {
+                init3DScene(img);
+            };
+        });
+
+        function init3DScene(image) {
+            const output = document.getElementById('output');
+            const width = output.clientWidth;
+            const height = output.clientHeight;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer();
+            renderer.setSize(width, height);
+            output.innerHTML = '';
+            output.appendChild(renderer.domElement);
+
+            const texture = new THREE.Texture(image);
+            texture.needsUpdate = true;
+
+            const geometry = new THREE.PlaneGeometry(5, 5, 256, 256);
+            const material = new THREE.MeshStandardMaterial({
+                map: texture,
+                displacementMap: texture,
+                displacementScale: 0.4,
+            });
+
+            plane = new THREE.Mesh(geometry, material); // Assign to global variable
+            scene.add(plane);
+
+            const light = new THREE.DirectionalLight(0xffffff, 1);
+            light.position.set(0, 1, 1).normalize();
+            scene.add(light);
+
+            camera.position.z = 5;
+
+            const clock=new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const delta = clock.getDelta(); 
+                plane.rotation.x += delta * 0.5; 
+                plane.rotation.y += delta * 0.5;
+               renderer.render(scene, camera);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>

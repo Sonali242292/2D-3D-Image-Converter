@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accurate 2D to 3D Image Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            margin: 20px 0;
+        }
+
+        #imageUpload {
+            margin: 20px;
+        }
+
+        #output {
+            width: 90%;
+            height: 500px;
+            margin: 20px auto;
+            border: 1px solid #ccc;
+            background-color: #000;
+        }
+
+        #buttons {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Accurate 2D to 3D Image Converter</h1>
+    <input type="file" id="imageUpload" accept="image/*">
+    <div id="output"></div>
+    <div id="buttons">
+        <button id="saveImage">Save & Download 3D Image</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        let renderer;
+
+        document.getElementById('imageUpload').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const image = new Image();
+                    image.src = e.target.result;
+                    image.onload = function() {
+                        render3D(image);
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('saveImage').addEventListener('click', function() {
+            if (renderer) {
+                const dataURL = renderer.domElement.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.href = dataURL;
+                link.download = '3d_image.png';
+                link.click();
+            } else {
+                alert('Please upload an image first!');
+            }
+        });
+
+        function render3D(image) {
+            const output = document.getElementById('output');
+            const width = output.clientWidth;
+            const height = output.clientHeight;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer();
+            renderer.setSize(width, height);
+            output.innerHTML = '';
+            output.appendChild(renderer.domElement);
+
+            const texture = new THREE.Texture(image);
+            texture.needsUpdate = true;
+
+            const depthMap = createDepthMap(image);
+
+            const geometry = new THREE.PlaneGeometry(5, 5, 512, 512); // Higher resolution for better accuracy
+            const material = new THREE.MeshPhongMaterial({
+                map: texture,
+                displacementMap: depthMap,
+                displacementScale: 0.3, // Fine-tuned displacement for realistic depth
+                wireframe: false
+            });
+
+            const plane = new THREE.Mesh(geometry, material);
+            scene.add(plane);
+
+            // Add multiple lights for better depth perception
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+            directionalLight.position.set(2, 2, 5).normalize();
+            scene.add(directionalLight);
+
+            const ambientLight = new THREE.AmbientLight(0x404040); // Soft light
+            scene.add(ambientLight);
+
+            camera.position.z = 5;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                plane.rotation.y += 0.00; // Subtle rotation for realistic effect
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function createDepthMap(image) {
+            const canvas = document.createElement('canvas');
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const context = canvas.getContext('2d');
+            context.drawImage(image, 0, 0);
+
+            const imageData = context.getImageData(0, 0, image.width, image.height);
+            const data = imageData.data;
+
+            // Use brightness (grayscale) for depth
+            for (let i = 0; i < data.length; i += 4) {
+                const avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                data[i] = avg; // Red
+                data[i + 1] = avg; // Green
+                data[i + 2] = avg; // Blue
+            }
+
+            context.putImageData(imageData, 0, 0);
+
+            const depthTexture = new THREE.Texture(canvas);
+            depthTexture.needsUpdate = true;
+            return depthTexture;
+        }
+        function saveEditedimage(){
+            if(currentImage){
+                const canvas=document .createElement("canvas");
+                canvas.width=currentImage.width;
+                canvas.height=currentImage.height;
+                canvas.getContext("2");
+                context.filter=previewImage.style.filter;
+                context.drawImage(currentImage,0,0,canvas.width ,canvas.height);
+
+            }
+        }
+    </script>
+</body>
+</html>

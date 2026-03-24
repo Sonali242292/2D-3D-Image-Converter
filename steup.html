@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D to 3D Image Converter</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background: #222; color: white; }
+        h1 { margin-top: 20px; }
+        input, button { margin: 10px; padding: 10px; font-size: 16px; }
+        #output { width: 80%; height: 400px; margin: 20px auto; border: 2px solid white; }
+    </style>
+</head>
+<body>
+    <h1>2D to 3D Image Converter</h1>
+    <input type="file" id="imageUpload" accept="image/*">
+    <div id="output"></div>
+    <button id="saveImage">Download 3D Image</button>
+
+    <!-- Three.js लायब्ररी -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        let scene, camera, renderer, plane;
+
+        document.getElementById('imageUpload').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const image = new Image();
+                    image.src = e.target.result;
+                    image.onload = function() {
+                        render3D(image);
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function render3D(image) {
+            const output = document.getElementById('output');
+            const width = output.clientWidth;
+            const height = output.clientHeight;
+
+            // 1️⃣ WebGL Scene आणि Camera सेटअप
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer();
+            renderer.setSize(width, height);
+            output.innerHTML = '';
+            output.appendChild(renderer.domElement);
+
+            // 2️⃣ इमेज Texture आणि Depth Map तयार करणे
+            const texture = new THREE.Texture(image);
+            texture.needsUpdate = true;
+            const depthMap = createDepthMap(image);
+
+            // 3️⃣ 3D Plane तयार करणे
+            const geometry = new THREE.PlaneGeometry(5, 5, 512, 512);
+            const material = new THREE.MeshPhongMaterial({
+                map: texture,
+                displacementMap: depthMap,
+                displacementScale: 0.3,
+            });
+
+            plane = new THREE.Mesh(geometry, material);
+            scene.add(plane);
+
+            // 4️⃣ लाइटिंग सेटअप (3D इफेक्ट स्पष्ट दिसावा म्हणून)
+            const light = new THREE.DirectionalLight(0xffffff, 1);
+            light.position.set(2, 2, 5).normalize();
+            scene.add(light);
+
+            const ambientLight = new THREE.AmbientLight(0x404040);
+            scene.add(ambientLight);
+
+            camera.position.z = 5;
+
+            // 5️⃣ अॅनिमेशन (3D रोटेशनसाठी)
+            function animate() {
+                requestAnimationFrame(animate);
+                plane.rotation.y += 0.005;
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function createDepthMap(image) {
+            const canvas = document.createElement('canvas');
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(image, 0, 0);
+
+            const imageData = ctx.getImageData(0, 0, image.width, image.height);
+            const data = imageData.data;
+
+            // ग्रेस्केल Depth Map बनवतो (पिक्सेल ब्राइटनेस वापरून)
+            for (let i = 0; i < data.length; i += 4) {
+                const avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                data[i] = avg; data[i + 1] = avg; data[i + 2] = avg;
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+
+            const depthTexture = new THREE.Texture(canvas);
+            depthTexture.needsUpdate = true;
+            return depthTexture;
+        }
+
+        // 6️⃣ डाउनलोड फंक्शन (WebGL चे रेंडरिंग सेव्ह करतो)
+        document.getElementById('saveImage').addEventListener('click', function() {
+            if (renderer) {
+                renderer.render(scene, camera);
+
+                // WebGL चे आउटपुट 2D कॅनव्हास वर सेव्ह करतो
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = renderer.domElement.width;
+                canvas.height = renderer.domElement.height;
+                ctx.drawImage(renderer.domElement, 0, 0);
+
+                // डाउनलोड इमेज
+                const dataURL = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.href = dataURL;
+                link.download = '3D_Image.png';
+                link.click();
+            } else {
+                alert('कृपया प्रथम इमेज अपलोड करा!');
+            }
+        });
+
+    </script>
+</body>
+</html

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D to 3D Image Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            background-image: url(https://w0.peakpx.com/wallpaper/503/301/HD-wallpaper-white-cubes-creative-3d-cubes-texture-white-backgrounds-square-textures-abstract-backgrounds.jpg);
+        }
+
+        h1 {
+            margin: 20px 0;
+        }
+
+        #imageUpload {
+            margin: 20px;
+        }
+
+        #output {
+            width: 50%;
+            height: 500px;
+            margin: 20px auto;
+            border: 10px solid black;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>2D to 3D Image Converter</h1>
+    <input type="file" id="imageUpload" accept="image/*">
+    <div id="output"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        document.getElementById('imageUpload').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const image = new Image();
+                    image.src = e.target.result;
+                    image.onload = function() {
+                        convertTo3D(image);
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function convertTo3D(image) {
+            const output = document.getElementById('output');
+            const width = output.clientWidth;
+            const height = output.clientHeight;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer();
+            renderer.setSize(width, height);
+            output.innerHTML = '';
+            output.appendChild(renderer.domElement);
+
+            const texture = new THREE.Texture(image);
+            texture.needsUpdate = true;
+
+            // Create a displacement map for depth effect
+            const depthMap = createDepthMap(image);
+
+
+            const geometry = new THREE.PlaneGeometry(5, 5, 256, 256);
+            const material = new THREE.MeshPhongMaterial({
+                map: texture,
+                displacementMap: depthMap,
+                displacementScale: 0.5,
+            });
+
+            const plane = new THREE.Mesh(geometry, material);
+            scene.add(plane);
+
+            const light = new THREE.DirectionalLight(0xffffff, 2);
+            light.position.set(0, 1, 1).normalize();
+            scene.add(light);
+
+            camera.position.z = 5;
+            const clock=new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const delta = clock.getDelta(); 
+                plane.rotation.x += delta * 0.5; 
+                plane.rotation.y += delta * 0.5;
+               renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function createDepthMap(image) {
+            const canvas = document.createElement('canvas');
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const context = canvas.getContext('2d');
+            context.drawImage(image, 0, 0);
+
+            const imageData = context.getImageData(0, 0, image.width, image.height);
+            const data = imageData.data;
+
+        
+            for (let i = 0; i < data.length; i += 4) {
+                const avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                data[i] = avg; // Red
+                data[i + 1] = avg; // Green
+                data[i + 2] = avg; // Blue
+            }
+
+            context.putImageData(imageData, 0, 0);
+
+            const depthTexture = new THREE.Texture(canvas);
+            depthTexture.needsUpdate = true;
+            return depthTexture;
+        }
+    </script>
+</body>
+</html>

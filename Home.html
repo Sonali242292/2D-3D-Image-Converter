@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D to 3D Converter With Filters</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1d3557, #457b9d);
+            color: #fff;
+            background-image: url(https://www.shutterstock.com/shutterstock/photos/2200138025/display_1500/stock-photo-modern-black-dark-blue-white-abstract-background-minimal-color-gradient-web-banner-geometric-2200138025.jpg);
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: #1d3557;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            margin: 10px 0 0;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: yellowgreen;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        nav ul li a:hover {
+            color: lightpink;
+        }
+
+        main {
+            text-align: center;
+            padding: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: darkorange;
+            margin-top: 30px;
+        }
+
+        footer p {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>2D to 3D Converter With Filters</h1>
+        <nav>
+            <ul>
+                <li><a href="#home" onclick="loadContent('home')">Home</a></li>
+                <li><a href="#about" onclick="loadContent('about')">About</a></li>
+                <li><a href="#service" onclick="loadContent('service')">Service</a></li>
+                <li><a href="#contact" onclick="loadContent('contact')">Contact</a></li>
+                <li><a href="#register" onclick="loadContent('register')">Register</a></li>
+                <li><a href="#login" onclick="loadContent('login')">Login</a></li>
+                <li><a href="#logout" onclick="logout()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main id="main-content">
+        <h2>Welcome!</h2>
+        <p>Select a menu item to view more information.</p>
+    </main>
+    <footer>
+        <p>&copy; 2025 2D-to-3D Converter. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Content for each section
+        const content = {
+            home: `<h2>Home</h2>
+                   <p>Welcome to the 2D-to-3D Converter! Experience seamless transformation of your 2D designs into 3D models using our state-of-the-art tools.</p>
+                   <p>Whether you're an artist, engineer, or hobbyist, we cater to your creative needs with precision and efficiency.</p>
+                   <p>Start exploring now and unlock the power of 3D design at your fingertips!</p>`,
+
+            about: `<h2>About Us</h2>
+                    <p>At 2D-to-3D Converter, we are passionate about bridging the gap between 2D and 3D design. Our goal is to empower creators with tools that simplify the process of turning concepts into reality.</p>
+                    <p>With a team of experienced professionals and cutting-edge technology, we are dedicated to revolutionizing the way you create.</p>
+                    <p>Join us on this innovative journey as we redefine design possibilities for everyone!</p>`,
+
+            service: `<h2>Our Services</h2>
+                      <p>We offer a comprehensive range of services tailored to suit your needs:</p>
+                      <ul>
+                          <li><strong>Real-Time Conversion:</strong> Transform your 2D images into high-quality 3D models instantly.</li>
+                          <li><strong>Custom Rendering:</strong> Customize textures, colors, and details to match your vision.</li>
+                          <li><strong>File Compatibility:</strong> Export your projects in various file formats suitable for 3D printing, animations, or presentations.</li>
+                          <li><strong>Cloud Storage:</strong> Securely store and access your projects anytime, anywhere.</li>
+                      </ul>
+                      <p>Let us help you bring your ideas to life with precision and speed!</p>`,
+
+            contact: `<h2>Contact Us</h2>
+                      <p>We value your feedback and questions! Feel free to get in touch with us:</p>
+                      <ul>
+                          <li><strong>Email:</strong> <a href="mailto:support@2dto3dconverter.com" style="color: #f4a261;">support@2dto3dconverter.com</a></li>
+                          <li><strong>Phone:</strong> +1 (123) 456-7890</li>
+                          <li><strong>Address:</strong> 123 3D Lane, Creativity City, Design World</li>
+                      </ul>
+                      <p>Our support team is available 24/7 to assist you with any inquiries or issues you may have.</p>`,
+
+            register: `<a href="Register.html"><h2>Register</h2></a>
+                       <p>Join our growing community of creators and enjoy exclusive benefits:</p>
+                       <ul>
+                           <li>Access to advanced 2D-to-3D conversion tools</li>
+                           <li>Priority technical support</li>
+                           <li>Free updates and feature enhancements</li>
+                           <li>Discounts on premium subscriptions</li>
+                       </ul>
+                       <p>Register now and take the first step toward elevating your creative projects!</p>`,
+
+            login: `<a href="Login.html"><h2>Login</h2></a>
+                    <p>Welcome back! Log in to access your account and continue your creative journey:</p>
+                    <p>If you forgot your password, don't worry! <a href="#reset-password" style="color: #f4a261;">Click here</a> to reset it and regain access.</p>
+                    <p>New to the platform? <a href="#register" style="color: #f4a261;">Register now</a> and start your creative adventure with us!</p>`
+        };
+
+        // Function to load content into the main section
+        function loadContent(section) {
+            const main = document.getElementById('main-content');
+            main.innerHTML = content[section] || `<h2>Not Found</h2><p>The requested section does not exist.</p>`;
+        }
+
+        // Logout Functionality
+        function logout() {
+            // Logic for logging out
+            alert("You have been logged out!");
+            // Redirect to the login page (adjust URL if needed)
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>
